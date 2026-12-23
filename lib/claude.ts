@@ -60,12 +60,14 @@ Antworte NUR mit diesem JSON (kein Markdown):
 
   try {
     const message = await client.messages.create({
-      model: 'claude-haiku-4-5-20251001',
-      max_tokens: 256,
+      model: 'claude-haiku-5-5',
+      max_tokens: 2048,
       messages: [{ role: 'user', content: prompt }],
     })
 
-    const text = (message.content[0] as { text: string }).text.trim()
+    const textBlock = message.content.find((b) => b.type === 'text') as { text: string } | undefined
+    if (!textBlock) throw new Error('keine Textantwort')
+    const text = textBlock.text.trim()
     const parsed = JSON.parse(text) as CategorizeResult
 
     // Register new category if AI invented one
